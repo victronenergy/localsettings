@@ -5,8 +5,9 @@ python:
   - "3.7"
 
 before_install:
-  - sudo apt-get update
-  - sudo apt-get install libdbus-1-dev libgirepository1.0-dev
+  # Both build dependencies come from Ubuntu. Ignore extra repositories on Travis.
+  - sudo apt-get -o Dir::Etc::sourceparts=- update
+  - sudo apt-get -o Dir::Etc::sourceparts=- install libdbus-1-dev libgirepository1.0-dev
 
 install:
   - pip3 install dbus-python PyGObject lxml psutil

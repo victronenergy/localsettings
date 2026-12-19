@@ -755,7 +755,7 @@ def toBool(val):
 ## Load settings from text file
 def loadSettingsFile(name, settingsGroup):
 	with open(name, 'r') as f:
-		for line in f:
+		for line_number, line in enumerate(f, 1):
 			v = re.sub('#.*', '', line).strip().split()
 			if not v:
 				continue
@@ -787,11 +787,20 @@ def loadSettingsFile(name, settingsGroup):
 			defVal = convertToType(itemType, defVal)
 
 			if not isinstance(defVal, str):
-				minVal = convertToType(itemType, minVal)
-				maxVal = convertToType(itemType, maxVal)
+				# An invalid limit must not become an omitted limit.
+				convert = supportedTypes[itemType]
+				try:
+					if minVal is not None:
+						minVal = convert(minVal)
+					if maxVal is not None:
+						maxVal = convert(maxVal)
+				except ValueError:
+					logging.warning('%s:%d: invalid limit for %s, skipping setting', name, line_number, path)
+					continue
 
 				if minVal or maxVal:
-					if defVal < minVal or defVal > maxVal:
+					if ((minVal is not None and defVal < minVal) or
+							(maxVal is not None and defVal > maxVal)):
 						raise Exception('default value out of range')
 
 			silent = toBool(silent)
