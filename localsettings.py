@@ -701,7 +701,7 @@ def dbus_wrap(typ, value):
 		return None
 
 def parseXmlFile(file, items):
-	parser = etree.XMLParser(remove_blank_text=True)
+	parser = etree.XMLParser(remove_blank_text=True, remove_comments=True)
 	tree = etree.parse(file, parser)
 	root = tree.getroot()
 	parseXmlEntry(root, items)
@@ -852,7 +852,7 @@ class LocalSettings:
 		if path.isfile(self.importFileSettings):
 			# Validate and migrate import file
 			try:
-				tree = etree.parse(self.importFileSettings)
+				tree = etree.parse(self.importFileSettings, etree.XMLParser(remove_comments=True))
 				if tree.getroot().get("unique-id") != self.serial:
 					migrate.cleanup_settings(tree)
 
@@ -869,7 +869,7 @@ class LocalSettings:
 		if path.isfile(self.fileSettings):
 			# Try to validate the settings file.
 			try:
-				tree = etree.parse(self.fileSettings)
+				tree = etree.parse(self.fileSettings, etree.XMLParser(remove_comments=True))
 				root = tree.getroot()
 				# NOTE: there used to be a 1.0 version once upon a time an no version at all
 				# in really old version. Since it is easier to compare integers only use the

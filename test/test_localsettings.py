@@ -202,6 +202,21 @@ class LocalSettingsTest(unittest.TestCase):
 		self.assertEqual(reply[0], 0)
 		self.assertEqual(self.get_value("g/s"), None)
 
+	def test_comments_in_settings(self):
+		for version, suffix, value in ((20, '', 12), (19, '', 13), (20, '.import', 14)):
+			with self.subTest(version=version, suffix=suffix):
+				self._stopLocalSettings()
+				with open(self._settingsFile + suffix, 'w') as f:
+					f.write(f'<Settings version="{version}"><!-- note --><Demo>'
+						'<!-- note -->'
+						f'<V type="i" default="2">{value}</V>'
+						'<Label type="s" default="X">A<!-- note -->B</Label>'
+						'</Demo></Settings>')
+				self._startLocalSettings()
+				self.assertEqual(self.get_value('Demo/V'), value)
+				self.assertEqual(self.get_default('Demo/V'), 2)
+				self.assertEqual(self.get_value('Demo/Label'), 'AB')
+
 	def test_multiple_settings(self):
 		print("\n===Testing Multiple Settings ===\n")
 
@@ -317,6 +332,8 @@ class LocalSettingsTest(unittest.TestCase):
 
 		# wait for it to be up and running
 		while not self._isUp:
+			if self.sp.poll() is not None:
+				self.fail('localsettings exited during startup')
 			main_context = GLib.MainContext.default()
 			while main_context.pending():
 				main_context.iteration(False)
